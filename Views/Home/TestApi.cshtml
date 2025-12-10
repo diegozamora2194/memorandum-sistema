@@ -1,0 +1,123 @@
+﻿@{
+    ViewData["Title"] = "Prueba de API";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h3 class="mb-0"><i class="fas fa-code"></i> @ViewData["Title"]</h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert @(ViewData["ApiStatus"].ToString().Contains("✅") ? "alert-success" :
+                                                                 ViewData["ApiStatus"].ToString().Contains("⚠️") ? "alert-warning" : "alert-danger")">
+                        <h4 class="alert-heading">
+                            @ViewData["ApiStatus"]
+                        </h4>
+                        <p class="mb-0">@ViewData["StatusCode"]</p>
+                    </div>
+
+                    <hr />
+
+                    <h5><i class="fas fa-list"></i> Resultado de la API:</h5>
+                    <div class="border rounded p-3 bg-light mb-4">
+                        <pre id="jsonResult" style="max-height: 400px; overflow-y: auto;">@ViewData["ApiResult"]</pre>
+                    </div>
+
+                    <hr />
+
+                    <h5><i class="fas fa-plug"></i> Endpoints disponibles:</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card mb-3">
+                                <div class="card-header bg-primary text-white">
+                                    <i class="fas fa-download"></i> Métodos GET
+                                </div>
+                                <div class="card-body">
+                                    <ul class="list-unstyled">
+                                        <li class="mb-2">
+                                            <strong>GET /api/MemorandumApi</strong><br>
+                                            <small>Obtener todos los memorandums</small>
+                                        </li>
+                                        <li class="mb-2">
+                                            <strong>GET /api/MemorandumApi/{id}</strong><br>
+                                            <small>Obtener memorandum por ID</small>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card mb-3">
+                                <div class="card-header bg-success text-white">
+                                    <i class="fas fa-upload"></i> Métodos POST/PUT/DELETE
+                                </div>
+                                <div class="card-body">
+                                    <ul class="list-unstyled">
+                                        <li class="mb-2">
+                                            <strong>POST /api/MemorandumApi</strong><br>
+                                            <small>Crear nuevo memorandum</small>
+                                        </li>
+                                        <li class="mb-2">
+                                            <strong>PUT /api/MemorandumApi/{id}</strong><br>
+                                            <small>Actualizar memorandum</small>
+                                        </li>
+                                        <li class="mb-2">
+                                            <strong>DELETE /api/MemorandumApi/{id}</strong><br>
+                                            <small>Eliminar memorandum</small>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle"></i> Nota para evaluación:</h6>
+                        <p class="mb-0">
+                            Esta página demuestra el <strong>consumo de una API interna</strong> (nuestra propia API de Memorandum)
+                            como requisito del proyecto. La API está implementada en <code>MemorandumApiController.cs</code>.
+                        </p>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between">
+                        <a href="/Home" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Volver al Inicio
+                        </a>
+                        <div>
+                            <a href="/api/MemorandumApi" class="btn btn-primary" target="_blank">
+                                <i class="fas fa-external-link-alt"></i> Probar API en navegador
+                            </a>
+                            <a href="/Memorandum" class="btn btn-success">
+                                <i class="fas fa-file-alt"></i> Ir a Memorandums
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Formatear JSON si es válido
+        document.addEventListener('DOMContentLoaded', function() {
+            var pre = document.getElementById('jsonResult');
+            if (pre.textContent && pre.textContent.trim() !== '') {
+                try {
+                    // Intentar parsear como JSON
+                    var json = JSON.parse(pre.textContent);
+                    pre.textContent = JSON.stringify(json, null, 2);
+                    pre.classList.add('text-success');
+                } catch (e) {
+                    // Si no es JSON válido, mostrar como texto plano
+                    pre.classList.add('text-danger');
+                }
+            }
+        });
+    </script>
+}

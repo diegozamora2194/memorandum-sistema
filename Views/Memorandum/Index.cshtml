@@ -1,0 +1,128 @@
+﻿@model IEnumerable<MemorandumSistema.Models.Memorandum>
+
+@{
+    ViewData["Title"] = "Memorandums";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-file-alt"></i> @ViewData["Title"]</h1>
+
+        <div class="btn-group" role="group">
+            <a asp-action="Create" class="btn btn-success">
+                <i class="fas fa-plus-circle"></i> Nuevo Memorandum
+            </a>
+            <button type="button" class="btn btn-success dropdown-toggle dropdown-toggle-split"
+                    data-bs-toggle="dropdown" aria-expanded="false">
+                <span class="visually-hidden">Opciones</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                    <h6 class="dropdown-header">
+                        <i class="fas fa-download"></i> Exportar
+                    </h6>
+                </li>
+                <li>
+                    <a href="/api/MemorandumApi/exportar/excel" class="dropdown-item" target="_blank">
+                        <i class="fas fa-file-excel text-success"></i> Exportar a Excel
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <a asp-action="Create" class="dropdown-item">
+                        <i class="fas fa-plus-circle"></i> Nuevo Memorandum
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> No tienes memorandums registrados.
+            <a asp-action="Create">Crea tu primer memorandum</a>
+        </div>
+    }
+    else
+    {
+        <div class="card shadow">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Folio</th>
+                                <th>Asunto</th>
+                                <th>De</th>
+                                <th>Para</th>
+                                <th>Fecha</th>
+                                <th>Estatus</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@Html.DisplayFor(modelItem => item.Folio)</strong>
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.Asunto)
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.De)
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => item.Para)
+                                    </td>
+                                    <td>
+                                        @item.Fecha.ToString("dd/MM/yyyy")
+                                    </td>
+                                    <td>
+                                        @if (item.Estatus == "Activo")
+                                        {
+                                            <span class="badge bg-success">@item.Estatus</span>
+                                        }
+                                        else if (item.Estatus == "Cancelado")
+                                        {
+                                            <span class="badge bg-danger">@item.Estatus</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">@item.Estatus</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info" title="Ver">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning" title="Editar">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger" title="Eliminar">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .table-hover tbody tr:hover {
+        background-color: rgba(0, 0, 0, 0.04);
+    }
+    .btn-group .btn {
+        padding: 0.25rem 0.5rem;
+    }
+</style>

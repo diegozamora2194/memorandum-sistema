@@ -1,0 +1,155 @@
+﻿@model MemorandumSistema.Models.Memorandum
+
+@{
+    ViewData["Title"] = "Editar Memorandum";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-white">
+                    <h3 class="mb-0"><i class="fas fa-edit"></i> @ViewData["Title"]</h3>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Edit">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="Folio" />
+                        <input type="hidden" asp-for="UsuarioId" />
+                        <input type="hidden" asp-for="FechaCreacion" />
+
+                        <div class="row">
+                            <!-- Columna 1 -->
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Folio</label>
+                                    <input class="form-control" value="@Model.Folio" readonly />
+                                    <small class="form-text text-muted">No se puede modificar</small>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="De" class="form-label">De *</label>
+                                    <input asp-for="De" class="form-control" />
+                                    <span asp-validation-for="De" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="Para" class="form-label">Para *</label>
+                                    <input asp-for="Para" class="form-control" />
+                                    <span asp-validation-for="Para" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="Fecha" class="form-label">Fecha *</label>
+                                    <input asp-for="Fecha" type="date" class="form-control"
+                                           value="@Model.Fecha.ToString("yyyy-MM-dd")" />
+                                    <span asp-validation-for="Fecha" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <!-- Columna 2 -->
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Asunto" class="form-label">Asunto *</label>
+                                    <input asp-for="Asunto" class="form-control" />
+                                    <span asp-validation-for="Asunto" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="Contenido" class="form-label">Contenido</label>
+                                    <textarea asp-for="Contenido" class="form-control" rows="5"></textarea>
+                                    <span asp-validation-for="Contenido" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="Estatus" class="form-label">Estatus</label>
+                                    <select asp-for="Estatus" class="form-select">
+                                        <option value="Activo">Activo</option>
+                                        <option value="Pendiente">Pendiente</option>
+                                        <option value="Completado">Completado</option>
+                                        <option value="Cancelado">Cancelado</option>
+                                    </select>
+                                    <span asp-validation-for="Estatus" class="text-danger"></span>
+                                </div>
+
+                                <!-- Solo mostrar si está cancelado -->
+                                @if (Model.Estatus == "Cancelado")
+                                {
+                                    <div class="mb-3">
+                                        <label asp-for="MotivoCancelacion" class="form-label">Motivo de Cancelación</label>
+                                        <input asp-for="MotivoCancelacion" class="form-control" />
+                                        <span asp-validation-for="MotivoCancelacion" class="text-danger"></span>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label asp-for="FechaCancelacion" class="form-label">Fecha de Cancelación</label>
+                                        <input asp-for="FechaCancelacion" type="date" class="form-control"
+                                               value="@(Model.FechaCancelacion?.ToString("yyyy-MM-dd") ?? DateTime.Now.ToString("yyyy-MM-dd"))" />
+                                        <span asp-validation-for="FechaCancelacion" class="text-danger"></span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Información de auditoría -->
+                        <div class="alert alert-info mt-3">
+                            <h6><i class="fas fa-info-circle"></i> Información del Sistema</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <small><strong>Fecha de creación:</strong> @Model.FechaCreacion.ToString("dd/MM/yyyy HH:mm")</small>
+                                </div>
+                                <div class="col-md-6">
+                                    <small><strong>Última modificación:</strong> @(Model.FechaModificacion?.ToString("dd/MM/yyyy HH:mm") ?? "Nunca")</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-save"></i> Guardar Cambios
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        // Mostrar/ocultar campos de cancelación según estatus
+        document.addEventListener('DOMContentLoaded', function() {
+            var estatusSelect = document.getElementById('Estatus');
+            var motivoCancelacionDiv = document.querySelector('[data-cancelacion]');
+
+            function toggleCancelacionFields() {
+                if (estatusSelect.value === 'Cancelado') {
+                    // Mostrar campos de cancelación
+                    document.querySelectorAll('[data-cancelacion]').forEach(function(el) {
+                        el.style.display = 'block';
+                    });
+                } else {
+                    // Ocultar campos de cancelación
+                    document.querySelectorAll('[data-cancelacion]').forEach(function(el) {
+                        el.style.display = 'none';
+                    });
+                }
+            }
+
+            estatusSelect.addEventListener('change', toggleCancelacionFields);
+            toggleCancelacionFields(); // Ejecutar al cargar
+        });
+    </script>
+}

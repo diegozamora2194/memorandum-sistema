@@ -1,0 +1,130 @@
+﻿@model MemorandumSistema.Models.Memorandum
+
+@{
+    ViewData["Title"] = "Crear Memorandum";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0"><i class="fas fa-file-medical"></i> @ViewData["Title"]</h3>
+                </div>
+                <div class="card-body">
+                    <!-- Mostrar mensajes de error generales -->
+                    @if (ViewData.ModelState[""]?.Errors?.Count > 0)
+                    {
+                        <div class="alert alert-danger">
+                            @foreach (var error in ViewData.ModelState[""].Errors)
+                            {
+                                <p class="mb-0"><i class="fas fa-exclamation-triangle"></i> @error.ErrorMessage</p>
+                            }
+                        </div>
+                    }
+
+                    <form asp-action="Create" id="memorandumForm" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                        <div class="row">
+                            <!-- Columna 1 -->
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Folio</label>
+                                    <input type="text" class="form-control bg-light"
+                                           value="Se generará automáticamente (GER/001/2025)" readonly />
+                                    <small class="form-text text-muted">Formato: GER/NÚMERO/AÑO</small>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="De" class="form-label">De *</label>
+                                    <input asp-for="De" class="form-control" />
+                                    <span asp-validation-for="De" class="text-danger"></span>
+                                    <small class="form-text text-muted">Dejar vacío para usar tu nombre</small>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="Para" class="form-label">Para *</label>
+                                    <input asp-for="Para" class="form-control" />
+                                    <span asp-validation-for="Para" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="DepartamentoId" class="form-label">Departamento</label>
+                                    <select asp-for="DepartamentoId" class="form-select" asp-items="ViewBag.DepartamentoId">
+                                        <option value="">-- Seleccionar Departamento (opcional) --</option>
+                                    </select>
+                                    <span asp-validation-for="DepartamentoId" class="text-danger"></span>
+                                    <small class="form-text text-muted">Opcional: Asignar a un departamento específico</small>
+                                </div>
+                            </div>
+
+                            <!-- Columna 2 -->
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Fecha" class="form-label">Fecha *</label>
+                                    <input asp-for="Fecha" type="date" class="form-control"
+                                           value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                                    <span asp-validation-for="Fecha" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="Asunto" class="form-label">Asunto *</label>
+                                    <input asp-for="Asunto" class="form-control" />
+                                    <span asp-validation-for="Asunto" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="Contenido" class="form-label">Contenido</label>
+                                    <textarea asp-for="Contenido" class="form-control" rows="5"></textarea>
+                                    <span asp-validation-for="Contenido" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="Estatus" class="form-label">Estatus</label>
+                                    <select asp-for="Estatus" class="form-select">
+                                        <option value="Activo" selected>Activo</option>
+                                        <option value="Pendiente">Pendiente</option>
+                                        <option value="Completado">Completado</option>
+                                        <option value="Cancelado">Cancelado</option>
+                                    </select>
+                                    <span asp-validation-for="Estatus" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Volver a la lista
+                            </a>
+                            <button type="submit" class="btn btn-success" id="btnGuardar">
+                                <i class="fas fa-save"></i> Guardar Memorandum
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer text-muted">
+                    <small>Los campos marcados con * son obligatorios</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        // Deshabilitar el botón al enviar para evitar doble clic
+        document.getElementById('memorandumForm').addEventListener('submit', function() {
+            var btn = document.getElementById('btnGuardar');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...';
+        });
+    </script>
+}
